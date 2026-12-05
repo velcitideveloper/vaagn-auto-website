@@ -10,7 +10,7 @@ Source: `Code.gs` in this folder. Used by `contact.html` only.
 4. Set `SPREADSHEET_ID` to the ID from the spreadsheet's URL
    (`https://docs.google.com/spreadsheets/d/<ID>/edit`).
 5. Select `setup`, click **Run**, and approve the permissions.
-   Check that a `Contact Us` tab with 11 headers now exists. If a `Contact Us` tab already
+   Check that a `Contact Us` tab with 13 headers now exists. If a `Contact Us` tab already
    existed with other columns, `setup` fails: rename that tab and run it again.
 
 ## 2. Deploy
@@ -29,7 +29,8 @@ This adds test rows to the real `Contact Us` tab. In PowerShell:
     Invoke-RestMethod $u -Method Post -Body @{ form_type='contact'; name='Bad'; phone='123' }
 
 Expected: the first three return `success: True` but add only **two** rows (the third is a
-repeat). The first row has TRUE and a Consent Timestamp; the second FALSE and none.
+repeat). The first row has TRUE, Consent Version, Consent Timestamp, Consent Text and Consent Source; the second has FALSE with those four blank.
+An existing tab with the original 11 headings gets the two new headings added; rows are not changed.
 The fourth returns `success: False` and adds nothing.
 
 ## 4. Connect the website

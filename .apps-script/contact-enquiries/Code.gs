@@ -11,7 +11,10 @@ var SPREADSHEET_ID = 'PASTE_SPREADSHEET_ID_HERE';
 
 var SHEET_NAME = 'Contact Us';
 var HEADERS = ['Timestamp', 'Name', 'Mobile', 'City', 'Vehicle', 'Message',
-  'Promo Consent', 'Consent Version', 'Consent Timestamp', 'Source', 'Submission ID'];
+  'Promo Consent', 'Consent Version', 'Consent Timestamp', 'Source', 'Submission ID',
+  'Consent Text', 'Consent Source'];
+var ORIGINAL_COLUMNS = 11; // tabs created before the last two columns existed
+var CONSENT_SOURCE = 'website_contact_form';
 
 // Wording shown beside the checkbox, by version. This is the record of what each version said:
 // never edit an old entry. If the wording changes, add a new version here and in contact.html.
@@ -62,10 +65,12 @@ function doPost(e) {
           safeCell_(clean_(p.vehicle, 100)),
           safeCell_(clean_(p.message, 2000)),
           consent,
-          knownVersion ? version : '',
+          consent ? version : '',
           consent ? now : '',
           safeCell_(clean_(p.source, 50)),
-          submissionId
+          submissionId,
+          consent ? CONSENT_VERSIONS[version] : '', // server's copy, never the browser's
+          consent ? CONSENT_SOURCE : ''
         ]);
         SpreadsheetApp.flush(); // surfaces write errors before we report success
       }
@@ -89,7 +94,13 @@ function getContactSheet_() {
   } else {
     // Refuse to write into a tab whose columns do not match: data would land in the wrong places.
     var found = sheet.getRange(1, 1, 1, HEADERS.length).getValues()[0];
-    if (found.join('|') !== HEADERS.join('|')) {
+    var isOriginal = found.slice(0, ORIGINAL_COLUMNS).join('|') === HEADERS.slice(0, ORIGINAL_COLUMNS).join('|') &&
+      found.slice(ORIGINAL_COLUMNS).join('') === '';
+    if (isOriginal) {
+      // Add the new headings only; existing rows are left exactly as they are.
+      sheet.getRange(1, ORIGINAL_COLUMNS + 1, 1, HEADERS.length - ORIGINAL_COLUMNS)
+        .setValues([HEADERS.slice(ORIGINAL_COLUMNS)]);
+    } else if (found.join('|') !== HEADERS.join('|')) {
       var mismatch = new Error('Contact Us headers do not match');
       mismatch.name = 'HeaderMismatch';
       throw mismatch;
@@ -101,7 +112,7 @@ function getContactSheet_() {
 function alreadySaved_(sheet, submissionId) {
   var last = sheet.getLastRow();
   if (last < 2) return false;
-  return sheet.getRange(2, HEADERS.length, last - 1, 1).getValues()
+  return sheet.getRange(2, HEADERS.indexOf('Submission ID') + 1, last - 1, 1).getValues()
     .some(function (row) { return String(row[0]) === submissionId; });
 }
 
