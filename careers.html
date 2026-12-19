@@ -288,6 +288,27 @@
       border-radius: 10px;
     }
 
+    /* OPEN POSITIONS */
+    .cr-jobs { padding: 100px 48px; background: var(--cream); scroll-margin-top: 80px; }
+    .cr-jobs + .cr-opps { background: var(--white); }
+    .cr-jobs + .cr-opps .cr-opp-card { background: var(--cream); }
+    .cr-job-list { display: flex; flex-direction: column; gap: 16px; }
+    .cr-job { background: #fff; border: 1px solid var(--border); border-radius: 16px; }
+    .cr-job summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 28px 32px; }
+    .cr-job summary::-webkit-details-marker { display: none; }
+    .cr-job summary::after { content: '+'; font-family: var(--F); font-size: 24px; color: var(--blue); flex-shrink: 0; }
+    .cr-job[open] summary::after { content: '−'; }
+    .cr-job-head { flex: 1; }
+    .cr-job-title { font-family: var(--F); font-size: 18px; font-weight: 600; color: var(--navy); line-height: 1.35; margin-bottom: 6px; }
+    .cr-job-meta { display: block; font-family: var(--FB); font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .cr-job-body { padding: 24px 32px 32px; border-top: 1px solid var(--border); font-family: var(--FB); font-size: 14px; color: var(--muted); line-height: 1.75; }
+    .cr-job-body dl { display: grid; grid-template-columns: 140px 1fr; gap: 8px 16px; }
+    .cr-job-body dt { font-weight: 600; color: var(--navy); }
+    .cr-job-body h4 { font-family: var(--F); font-size: 14px; color: var(--navy); margin: 24px 0 8px; }
+    .cr-job-body ul { padding-left: 18px; }
+    .cr-job-body a { color: var(--blue); }
+    .cr-job-body a.cr-job-apply { display: inline-block; margin-top: 24px; padding: 13px 28px; border-radius: 50px; background: var(--blue); color: #fff; font-family: var(--F); font-size: 13px; font-weight: 600; text-decoration: none; }
+
     /* SUBMIT RESUME */
     .cr-resume {
       padding: 120px 48px;
@@ -402,6 +423,12 @@
       .cr-hero-inner { padding: 0 20px; }
       .cr-hero-title { font-size: 42px; letter-spacing: -1px; }
       .cr-why, .cr-opps, .cr-resume { padding: 64px 20px; }
+      .cr-jobs { padding: 64px 20px; }
+      .cr-job summary { padding: 20px; flex-wrap: wrap; gap: 12px; }
+      .cr-job-head { flex-basis: 100%; }
+      .cr-job-body { padding: 20px; }
+      .cr-job-body dl { grid-template-columns: 1fr; gap: 2px; }
+      .cr-job-body dd { margin-bottom: 10px; }
       .cr-why-header { grid-template-columns: 1fr; gap: 16px; }
       .cr-why-grid { grid-template-columns: 1fr; }
       .cr-why-card { border-right: none; border-bottom: 1px solid var(--border); }
@@ -428,6 +455,20 @@
         <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
         Send Your Resume
       </a>
+    </div>
+  </section>
+
+  <!-- OPEN POSITIONS: edit data/job-openings.json to add, change or hide openings -->
+  <section class="cr-jobs" id="openings">
+    <div class="cr-opps-inner">
+      <div class="cr-opps-header">
+        <p class="s-eyebrow">Current Openings</p>
+        <h2 class="cr-opps-title">Open positions</h2>
+        <p class="cr-opps-desc">Select a role to see the details and how to apply.</p>
+      </div>
+      <div class="cr-job-list" id="cr-job-list">
+        <p class="cr-opps-note">Loading openings…</p>
+      </div>
     </div>
   </section>
 
@@ -476,7 +517,7 @@
       <div class="cr-opps-header">
         <p class="s-eyebrow">Future Opportunities</p>
         <h2 class="cr-opps-title">Where we are growing</h2>
-        <p class="cr-opps-desc">No open positions right now. But we are expanding — and we hire when we find the right people, not just when a role is officially open.</p>
+        <p class="cr-opps-desc">We are expanding — and we hire when we find the right people, not just when a role is officially open.</p>
       </div>
       <div class="cr-opps-grid">
         <div class="cr-opp-card">
@@ -555,6 +596,71 @@
   <div id="footer-placeholder"></div>
   <div id="sticky-placeholder"></div>
   <div id="popup-placeholder"></div>
+
+  <script>
+    // Builds the openings list from data/job-openings.json. Text is inserted as text, never as HTML.
+    (async function () {
+      const list = document.getElementById('cr-job-list');
+      const el = (tag, text, cls) => {
+        const node = document.createElement(tag);
+        if (text) node.textContent = text;
+        if (cls) node.className = cls;
+        return node;
+      };
+      const link = (href, text, cls) => { const a = el('a', text, cls); a.href = href; return a; };
+      const note = text => list.replaceChildren(el('p', text, 'cr-opps-note'));
+      const section = (body, title, items) => {
+        if (!items || !items.length) return;
+        const ul = el('ul');
+        items.forEach(item => ul.append(el('li', item)));
+        body.append(el('h4', title), ul);
+      };
+
+      function card(job) {
+        const box = el('details', '', 'cr-job');
+        box.id = job.id;
+        const head = el('div', '', 'cr-job-head');
+        head.append(el('h3', job.title, 'cr-job-title'),
+          el('span', [job.company, job.location].filter(Boolean).join(' · '), 'cr-job-meta'));
+        const summary = el('summary');
+        summary.append(head);
+        if (job.type) summary.append(el('span', job.type, 'cr-opp-badge'));
+
+        const body = el('div', '', 'cr-job-body');
+        const facts = el('dl');
+        (job.details || []).forEach(d => facts.append(el('dt', d.label), el('dd', d.value)));
+        body.append(facts);
+        section(body, 'About the Role', job.responsibilities);
+        section(body, 'Required Skills', job.skills);
+
+        const c = job.contact || {};
+        body.append(el('h4', 'How to Apply'), el('p', [c.name, c.role].filter(Boolean).join(', ')));
+        if (c.address) body.append(el('p', c.address));
+        const ways = el('p');
+        if (c.email) ways.append('Email: ', link('mailto:' + c.email, c.email), ' ');
+        if (c.phone) ways.append(' Mobile: ', link('tel:+91' + c.phone, c.phone));
+        body.append(ways);
+        if (c.website) { const p = el('p'); p.append('Company website: ', link(c.website, c.website)); body.append(p); }
+        if (job.moreInfo) { const p = el('p'); p.append('For more information: ', link(job.moreInfo, job.moreInfo)); body.append(p); }
+        if (c.email) body.append(link('mailto:' + c.email + '?subject=' + encodeURIComponent('Application: ' + job.title), 'Apply by Email', 'cr-job-apply'));
+
+        box.append(summary, body);
+        return box;
+      }
+
+      try {
+        const res = await fetch('data/job-openings.json', { cache: 'no-cache' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const jobs = (await res.json()).filter(job => job.active !== false);
+        if (!jobs.length) return note('No open positions right now. You can still send us your resume below.');
+        list.replaceChildren(...jobs.map(card));
+        const linked = jobs.length === 1 ? list.firstElementChild : document.getElementById(location.hash.slice(1));
+        if (linked && linked.tagName === 'DETAILS') linked.open = true;
+      } catch (err) {
+        note('Openings could not be loaded. Please email vaagnauto@gmail.com to ask about current roles.');
+      }
+    })();
+  </script>
 
 </body>
 </html>
