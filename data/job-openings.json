@@ -1,0 +1,38 @@
+[
+  {
+    "id": "marketing-executive-trainee",
+    "active": true,
+    "title": "Marketing Executive – Trainee (Internship)",
+    "company": "VELCITI CONSULTING ENGINEERS PVT. Ltd.",
+    "location": "Velachery, Chennai",
+    "type": "Internship",
+    "details": [
+      { "label": "Qualification", "value": "MBA (Final Year)" },
+      { "label": "Duration", "value": "6 Months (Intern)" },
+      { "label": "Stipend", "value": "₹10,000 / month" },
+      { "label": "PPO", "value": "Top performers will be offered a full-time role (CTC ₹4,50,000 per annum, inclusive of performance incentives)" }
+    ],
+    "responsibilities": [
+      "Lead generation & business development support",
+      "Support sales & marketing activities",
+      "Prepare marketing materials & presentations",
+      "Client coordination, calls & follow-ups",
+      "Maintain CRM data & reports"
+    ],
+    "skills": [
+      "Good communication & interpersonal skills",
+      "Interest in marketing & sales",
+      "Basic digital marketing & MS Office knowledge",
+      "Willingness to learn & proactive attitude"
+    ],
+    "contact": {
+      "name": "R. Vijayakumar",
+      "role": "HR Consultant",
+      "email": "hr1@velciti.com",
+      "phone": "9840526960",
+      "address": "No. 9B, 18th Street, Tansi Nagar Extension, Velachery, Chennai - 600042",
+      "website": "https://www.velciti.com"
+    },
+    "moreInfo": "https://vaagnauto.com/"
+  }
+]
